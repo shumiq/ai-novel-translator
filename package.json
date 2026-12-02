@@ -11,7 +11,7 @@
     "format": "bun run prettier --write ."
   },
   "devDependencies": {
-    "@types/bun": "^1.4.4",
+    "@types/bun": "^1.4.5",
     "@types/jsdom": "^30.0.0",
     "prettier": "^3.10.1"
   },
@@ -19,8 +19,8 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "@google/genai": "^3.3.0",
-    "@openrouter/sdk": "^1.5.103",
+    "@google/genai": "^3.6.1",
+    "@openrouter/sdk": "^1.5.158",
     "jsdom": "^31.0.1"
   }
 }
