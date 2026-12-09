@@ -11,7 +11,7 @@ import { existsSync, rmSync, statSync, writeFileSync } from "fs";
 import { appConfig } from "../config";
 import { HighDemandError, ProhibitedContentError } from "./errors";
 import { Logger } from "./logger";
-import { opencodeRequest } from "./opencode";
+import { opencodeAgentFallbackRequest } from "./opencode";
 import { ensureTempDir } from "./temp";
 import type { AIRequest } from "./types";
 
@@ -88,7 +88,7 @@ export async function geminiRequest({
     const apiKey = getApiKey();
     if (!apiKey) {
       Logger.info("No available API keys. Falling back to OpenCode...");
-      return opencodeRequest({
+      return opencodeAgentFallbackRequest({
         instruction,
         prompt,
         body: additionalBody,
@@ -126,7 +126,7 @@ export async function geminiRequest({
       if (status === 503) {
         if (retryCount > 5) {
           if (appConfig.skipHighDemand) throw new HighDemandError();
-          return opencodeRequest({
+          return opencodeAgentFallbackRequest({
             instruction,
             prompt,
             body: additionalBody,
@@ -156,7 +156,11 @@ export async function geminiRequest({
       if (appConfig.skipProhibitedContent) {
         throw new ProhibitedContentError();
       }
-      return opencodeRequest({ instruction, prompt, body: additionalBody });
+      return opencodeAgentFallbackRequest({
+        instruction,
+        prompt,
+        body: additionalBody,
+      });
     }
 
     const candidate = response.candidates?.at(0);

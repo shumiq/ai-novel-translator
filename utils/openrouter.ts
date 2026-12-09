@@ -5,7 +5,7 @@ import type { ChatRequest } from "@openrouter/sdk/models";
 import { appConfig } from "../config";
 import { HighDemandError, ProhibitedContentError } from "./errors";
 import { Logger } from "./logger";
-import { opencodeRequest } from "./opencode";
+import { opencodeAgentFallbackRequest } from "./opencode";
 import { ensureTempDir } from "./temp";
 import type { AIRequest } from "./types";
 
@@ -66,7 +66,7 @@ export async function openrouterRequest({
       Logger.info(
         "No available OpenRouter API keys. Falling back to OpenCode...",
       );
-      return opencodeRequest({
+      return opencodeAgentFallbackRequest({
         instruction,
         prompt,
         body: additionalBody,
@@ -144,7 +144,7 @@ export async function openrouterRequest({
           retryCount++;
           if (retryCount > 5) {
             if (appConfig.skipHighDemand) throw new HighDemandError();
-            return opencodeRequest({
+            return opencodeAgentFallbackRequest({
               instruction,
               prompt,
               body: additionalBody,
@@ -202,7 +202,11 @@ export async function openrouterRequest({
       if (appConfig.skipProhibitedContent) {
         throw new ProhibitedContentError();
       }
-      return opencodeRequest({ instruction, prompt, body: additionalBody });
+      return opencodeAgentFallbackRequest({
+        instruction,
+        prompt,
+        body: additionalBody,
+      });
     }
 
     // Extract response text from OpenAI-compatible format

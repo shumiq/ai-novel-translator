@@ -6,7 +6,7 @@ import type { NovelConfig } from "./utils/types";
 export const appRoot = dirname(fileURLToPath(import.meta.url));
 
 export const appConfig = {
-  provider: "gemini",
+  provider: "opencode",
   model: {
     gemini: "gemini-flash-lite-latest",
     opencode: "console-gemini-proxy/gemini-flash-lite-latest#high",
@@ -17,6 +17,9 @@ export const appConfig = {
     : [],
   openrouterAPIKeys: process.env.OPENROUTER_API_KEY
     ? process.env.OPENROUTER_API_KEY.split(",")
+    : [],
+  opencodeAPIKeys: process.env.OPENCODE_API_KEY
+    ? process.env.OPENCODE_API_KEY.split(",")
     : [],
   novelDataPath: "../novel-data",
   pipeline: ["extraction", "translation", "consistency", "humanization"],
