@@ -136,20 +136,14 @@ export async function openrouterRequest({
         // Handle server overload (503): honor Retry-After header
         if (status === 503) {
           const retryAfter = Number(e.rawResponse.headers.get("Retry-After"));
-          const waitSeconds =
+          const waitSeconds = Math.min(
             Number.isFinite(retryAfter) && retryAfter > 0
               ? retryAfter
-              : 2 ** retryCount;
+              : 2 ** retryCount,
+            30,
+          );
           Logger.warn(`Retrying after ${waitSeconds} seconds...`);
           retryCount++;
-          if (retryCount > 5) {
-            if (appConfig.skipHighDemand) throw new HighDemandError();
-            return opencodeAgentFallbackRequest({
-              instruction,
-              prompt,
-              body: additionalBody,
-            });
-          }
           await new Promise((res) => setTimeout(res, waitSeconds * 1000));
           continue;
         }

@@ -124,14 +124,6 @@ export async function geminiRequest({
       );
       Logger.error(`API Error: ${status} - ${e.message}`);
       if (status === 503) {
-        if (retryCount > 5) {
-          if (appConfig.skipHighDemand) throw new HighDemandError();
-          return opencodeAgentFallbackRequest({
-            instruction,
-            prompt,
-            body: additionalBody,
-          });
-        }
         retryCount++;
         Logger.warn(`Retrying after 5 seconds...`);
         await new Promise((res) => setTimeout(res, 5000));
