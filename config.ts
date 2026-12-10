@@ -35,6 +35,7 @@ export const appConfig = {
     lineCount: true,
     isThai: true,
     quoteCount: true,
+    quoteStrictCount: false,
     parenthesesCount: true,
     startCharacter: false,
     badCharacter: false,

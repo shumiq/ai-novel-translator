@@ -97,13 +97,18 @@ export function validate(
     }
 
     if (appConfig.validation.quoteCount) {
-      const exactEqual = countQuotes(beforeLine) === countQuotes(afterLine);
-      // OR fallback: ignore apostrophes entirely (A' vs A' with a trailing space)
-      const equalIgnoringApostrophes =
-        countQuotes(beforeLine, true) === countQuotes(afterLine, true);
-      if (!exactEqual && !equalIgnoringApostrophes) {
-        const beforeCount = countQuotes(beforeLine);
-        const afterCount = countQuotes(afterLine);
+      const beforeCount = countQuotes(beforeLine);
+      const afterCount = countQuotes(afterLine);
+      // fallback comparison: ignore apostrophes entirely (A' vs A' with a trailing space)
+      const beforeNoApostrophes = countQuotes(beforeLine, true);
+      const afterNoApostrophes = countQuotes(afterLine, true);
+      // strict: counts must match exactly; non-strict: only zero vs non-zero must match
+      const matches = appConfig.validation.quoteStrictCount
+        ? beforeCount === afterCount ||
+          beforeNoApostrophes === afterNoApostrophes
+        : (beforeCount === 0) === (afterCount === 0) ||
+          (beforeNoApostrophes === 0) === (afterNoApostrophes === 0);
+      if (!matches) {
         const msg = `Bracket/quote count mismatch at line ${i + 1}${label}: original has ${beforeCount}, translated has ${afterCount}\n  Original: ${beforeLine}\n  Translated: ${afterLine}`;
         Logger.error(msg);
         return msg;
