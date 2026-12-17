@@ -9,9 +9,11 @@ export const appConfig = {
   provider: "opencode",
   model: {
     gemini: "gemini-flash-lite-latest",
+    lmstudio: "srida-v2-qwen4-35b-th-uncensored",
     opencode: "console-gemini-proxy/gemini-flash-lite-latest#high",
     openrouter: "nvidia/nemotron-3-ultra-550b-a55b:free",
   },
+  lmstudioHost: "http://100.69.134.60:1234",
   geminiAPIKeys: process.env.GEMINI_API_KEY
     ? process.env.GEMINI_API_KEY.split(",")
     : [],
