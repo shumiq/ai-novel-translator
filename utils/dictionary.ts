@@ -78,7 +78,7 @@ export function extractExistedWords(content: string, options?: ExtractOptions) {
     return false;
   });
   Logger.debug(
-    `Found ${existedWords.length} existing words in the content: ${existedWords.map(([key, value]) => `${value.translations[0]}`).join(", ")}`,
+    `Found ${existedWords.length} existing words in the content: ${existedWords.map(([, value]) => `${value.translations[0]}`).join(", ")}`,
   );
   return Object.fromEntries(existedWords);
 }

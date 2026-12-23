@@ -37,7 +37,7 @@ function main(): void {
     );
   }
 
-  let count = 0;
+  let count: number;
   try {
     count = Number(git("rev-list --count data"));
   } catch {

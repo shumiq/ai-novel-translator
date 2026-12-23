@@ -9,7 +9,7 @@ import {
 } from "@google/genai";
 import { existsSync, rmSync, statSync, writeFileSync } from "fs";
 import { appConfig } from "../config";
-import { HighDemandError, ProhibitedContentError } from "./errors";
+import { ProhibitedContentError } from "./errors";
 import { Logger } from "./logger";
 import { opencodeAgentFallbackRequest } from "./opencode";
 import { ensureTempDir } from "./temp";
@@ -81,7 +81,6 @@ export async function geminiRequest({
   };
 
   // Loop to retry on 503 errors, which indicate the model is still loading
-  let retryCount = 0;
   while (true) {
     Logger.debug(`Sending request to Gemini API`);
     const start = Date.now();
@@ -124,7 +123,6 @@ export async function geminiRequest({
       );
       Logger.error(`API Error: ${status} - ${e.message}`);
       if (status === 503) {
-        retryCount++;
         Logger.warn(`Retrying after 5 seconds...`);
         await new Promise((res) => setTimeout(res, 5000));
         continue;
@@ -179,7 +177,7 @@ export async function geminiRequest({
     // [\{\[\<] : Find the first {, [, or <
     // .* : Match everything in between (greedily)
     // [\}\]\>] : Find the last }, ], or >
-    const match = responseText.match(/([\{\[\<].*[\}\]\>])/s);
+    const match = responseText.match(/([{[<].*[}\]>])/s);
     if (match) {
       responseText = match[0];
     }

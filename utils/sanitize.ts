@@ -142,7 +142,7 @@ export const adjustEnglishLines = (rawHTML: string) => {
     .replace(/[^a-zA-Z] "/g, (match) => `${match[0]}\n"`)
     .replace(/[^a-zA-Z] \(/g, (match) => `${match[0]}\n(`)
     .replace(/[^a-zA-Z] \[/g, (match) => `${match[0]}\n[`)
-    .replace(/\" [A-Z]/g, (match) => `"\n${match.slice(2)}`)
+    .replace(/" [A-Z]/g, (match) => `"\n${match.slice(2)}`)
     .replace(/\) [A-Z]/g, (match) => `)\n${match.slice(2)}`)
     .replace(/\] [A-Z]/g, (match) => `]\n${match.slice(2)}`)
     .split("\n")

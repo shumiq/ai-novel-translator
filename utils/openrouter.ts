@@ -3,7 +3,7 @@ import { OpenRouter } from "@openrouter/sdk";
 import { OpenRouterError } from "@openrouter/sdk/models/errors";
 import type { ChatRequest } from "@openrouter/sdk/models";
 import { appConfig } from "../config";
-import { HighDemandError, ProhibitedContentError } from "./errors";
+import { ProhibitedContentError } from "./errors";
 import { Logger } from "./logger";
 import { opencodeAgentFallbackRequest } from "./opencode";
 import { ensureTempDir } from "./temp";
@@ -234,7 +234,7 @@ export async function openrouterRequest({
     // [\{\[\<] : Find the first {, [, or <
     // .* : Match everything in between (greedily)
     // [\}\]\>] : Find the last }, ], or >
-    const match = responseText.match(/([\{\[\<].*[\}\]\>])/s);
+    const match = responseText.match(/([{[<].*[}\]>])/s);
     if (match) {
       responseText = match[0];
     }

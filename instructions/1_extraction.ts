@@ -22,6 +22,15 @@ import { getPreviousChapterContent } from "../utils/extract";
 import { isJapanese } from "../utils/lang";
 import { Logger } from "../utils/logger";
 import { sanitize } from "../utils/sanitize";
+import type { Dictonary } from "../utils/types";
+
+type ExtractedItem = {
+  name: string;
+  type: string;
+  translations?: string[];
+  description?: string;
+  [key: string]: unknown;
+};
 
 export async function extraction(file: string) {
   if (!existsSync(".temp")) mkdirSync(".temp");
@@ -33,7 +42,7 @@ export async function extraction(file: string) {
 
   let chunk = 0;
   let chunkOffset = 0;
-  let allExtractedItems: any[] = [];
+  const allExtractedItems: ExtractedItem[] = [];
   while (true) {
     const rawLines = sanitize(rawHtml).split("\n");
     const chunkStart = chunk * appConfig.chunkSize + chunkOffset;
@@ -216,7 +225,10 @@ ${novelConfig.additionalContext.map((ctx) => `- ${ctx}`).join("\n")}
   let hasEmptyTranslations = false;
 
   for (const item of allExtractedItems) {
-    let { name, type, ...rest } = item;
+    let name = item.name;
+    const rest = { ...item } as Partial<ExtractedItem>;
+    delete rest.name;
+    delete rest.type;
     name = name.toLowerCase();
     if (/[０-９]/.test(name) && JSON.stringify(rest).includes("ตอน")) continue;
     const existing = currentData[name];
@@ -242,10 +254,10 @@ ${novelConfig.additionalContext.map((ctx) => `- ${ctx}`).join("\n")}
       );
 
       // Strip parenthesized annotations from translations if the original name has no parentheses
-      const nameHasParens = /[\(\)（）]/.test(name);
+      const nameHasParens = /[()（）]/.test(name);
       if (!nameHasParens) {
         rest.translations = rest.translations.map((t: string) =>
-          t.replace(/\s*[\(（][^)）]*[)）]/g, "").trim(),
+          t.replace(/\s*[(（][^)）]*[)）]/g, "").trim(),
         );
       }
     }
@@ -259,7 +271,7 @@ ${novelConfig.additionalContext.map((ctx) => `- ${ctx}`).join("\n")}
     }
 
     Logger.debug(`Add new term: ${name}`);
-    currentData[name] = { ...rest };
+    currentData[name] = { ...rest } as Dictonary[string];
   }
 
   if (hasEmptyTranslations) {

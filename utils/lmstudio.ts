@@ -147,7 +147,7 @@ export async function lmstudioRequest({
     // [\{\[\<] : Find the first {, [, or <
     // .* : Match everything in between (greedily)
     // [\}\]\>] : Find the last }, ], or >
-    const match = responseText.match(/([\{\[\<].*[\}\]\>])/s);
+    const match = responseText.match(/([{[<].*[}\]>])/s);
     if (match) {
       responseText = match[0];
     }

@@ -21,7 +21,6 @@ interface Match {
   currentText: string;
 }
 
-const BOLD = "\x1b[1m";
 const YELLOW = "\x1b[33m";
 const RED = "\x1b[31m";
 const GREEN = "\x1b[32m";

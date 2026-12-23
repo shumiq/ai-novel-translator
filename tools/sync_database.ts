@@ -230,7 +230,10 @@ Instruction: Extract ONLY new or updated high-impact terms by comparing the orig
       let addedCount = 0;
 
       for (const item of parsedData.items || []) {
-        let { name, type, ...rest } = item;
+        let name = item.name;
+        const rest = { ...item };
+        delete rest.name;
+        delete rest.type;
         name = name.toLowerCase();
         if (/[０-９]/.test(name) && JSON.stringify(rest).includes("ตอน"))
           continue;

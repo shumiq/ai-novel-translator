@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from "fs";
 import { join } from "path";
-import { appConfig, appRoot, novelConfig } from "../config";
+import { appConfig, appRoot } from "../config";
 import { extraction } from "../instructions/1_extraction";
 import { translation } from "../instructions/2_translation";
 import { consistencyCheck } from "../instructions/3_consistency";
@@ -134,7 +134,7 @@ export const runnerAPI = async () => {
           if (existsSync(finalOutputFile)) rmSync(finalOutputFile);
         }
       }
-    } catch (e) {
+    } catch {
       Logger.warn(`Found error on ${displayPath(file)}. Skipping this file.`);
       // Clean up temp files for this file
       const safeName = file.replaceAll("/", "_");

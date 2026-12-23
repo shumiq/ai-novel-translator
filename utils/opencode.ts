@@ -48,7 +48,6 @@ export async function opencodeAgentFallbackRequest({
     ].join("\n"),
   );
   writeFileSync(outputPath, "(empty)");
-  let retryCount = 0;
   while (true) {
     try {
       const command = `opencode run "Act as api-fallback-handler agent. Read .temp/PROMPT.md and follow its instructions. You MUST use the Write tool to save your complete output to .temp/output.txt. Do NOT output text in chat." --auto --model ${appConfig.model.opencode} --agent api-fallback-handler`;
@@ -64,13 +63,14 @@ export async function opencodeAgentFallbackRequest({
           writeFileSync(outputPath, JSON.stringify({}, null, 2));
         }
       }
-    } catch {}
+    } catch {
+      /* empty */
+    }
     const output = readFileSync(outputPath, "utf-8");
     if (output === "(empty)") {
       Logger.error(
         `OpenCode returned empty output. Retrying OpenCode request...`,
       );
-      retryCount++;
       continue;
     }
     rmSync(instructionPath);
@@ -470,7 +470,7 @@ export async function opencodeRequest({
     // [\{\[\<] : Find the first {, [, or <
     // .* : Match everything in between (greedily)
     // [\}\]\>] : Find the last }, ], or >
-    const match = responseText.match(/([\{\[\<].*[\}\]\>])/s);
+    const match = responseText.match(/([{[<].*[}\]>])/s);
     if (match) {
       responseText = match[0];
     }
