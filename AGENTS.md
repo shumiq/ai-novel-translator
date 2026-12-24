@@ -94,4 +94,4 @@ Do not run `bun tools/runner.ts` as a smoke test — it makes paid AI calls and 
 
 ## Subagents
 
-`.opencode/agents/` holds the dispatchable roles: `api-fallback-handler` (writes `.temp/output.txt` from `PROMPT.md`), `automation-translate`, `build-mode` (default), `bad-character-fixer`, `japanese-quote-fixer`, `leftover-translator`. `merge_multiline_speech_jp.ts`, `translate_leftover.ts`, and `fix_bad_characters.ts` dispatch to them by writing a task list to `<appRoot>/.temp/INSTRUCTION.md` with absolute file paths and then editing those files directly.
+`.opencode/agents/` holds the dispatchable roles: `api-fallback-handler` (writes `.temp/output.txt` from `PROMPT.md`), `automation-translate`, `build-mode` (default), `bad-character-fixer`, `dictionary-validator`, `japanese-quote-fixer`, `leftover-translator`. `merge_multiline_speech_jp.ts`, `translate_leftover.ts`, and `fix_bad_characters.ts` dispatch to them by writing a task list to `<appRoot>/.temp/INSTRUCTION.md` with absolute file paths and then editing those files directly.
