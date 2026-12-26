@@ -15,14 +15,14 @@ bun run start              # loop prepare → init_queue → runner until the qu
 Full flow (each step exits non-zero while files remain in `queue.txt` / `skip.txt`):
 
 ```bash
-bun tools/switch_title.ts web/<slug>   # or epub/<slug>; writes .active_title, prompts to create a title
-bun tools/prepare.ts                   # JSON -> books/*.html
-bun tools/init_queue.ts                # queue from non-Thai files (Thai files when extraction+translation are off)
-bun tools/runner.ts                    # 4-pass pipeline, max 10 files per invocation
-bun tools/finalize.ts                  # Thai HTML -> json/*.json (+ copies to outputPath)
+bun tools/this_branch/switch_title.ts web/<slug>   # or epub/<slug>; writes .active_title, prompts to create a title
+bun tools/this_branch/prepare.ts                   # JSON -> books/*.html
+bun tools/this_branch/init_queue.ts                # queue from non-Thai files (Thai files when extraction+translation are off)
+bun tools/this_branch/runner.ts                    # 4-pass pipeline, max 10 files per invocation
+bun tools/this_branch/finalize.ts                  # Thai HTML -> json/*.json (+ copies to outputPath)
 ```
 
-Do not run `bun tools/runner.ts` as a smoke test — it makes paid AI calls and edits the novel data. Never assume `../novel-data` is empty: the pipeline **stages** changes there (`git add`) and only commits when you or a tool does.
+Do not run `bun tools/this_branch/runner.ts` as a smoke test — it makes paid AI calls and edits the novel data. Never assume `../novel-data` is empty: the pipeline **stages** changes there (`git add`) and only commits when you or a tool does.
 
 ## Titles and the data worktree
 
@@ -32,8 +32,8 @@ Do not run `bun tools/runner.ts` as a smoke test — it makes paid AI calls and 
 - `utils/title.ts` owns `listTitles()`, `titleDir()`, `useActiveTitle()`, `forEachTitle()`. **Leaf tools call `useActiveTitle()`, which `process.chdir()`es into the title folder.** Orchestrators must not chdir: spawn children with `cwd: appRoot` and `NOVEL_TITLE=<id>`.
 - `novel_config.json` paths are stored relative to the **code repo root**; `config.ts` resolves them against `appRoot` at import time.
 - Git commands touching title data run with `cwd` in the title folder (or `git -C`), so only that title is staged.
-- Per-title markers (gitignored, never committed): `.to_be_translated` (needs a run of `translate_new_chapters.ts`), `.to_check_bad_character` (needs `check_bad_characters_all_branch.ts`).
-- `../novel-data` must be on `data`; `squash_data_branch.ts` refuses otherwise. The data branch is intentionally squashed into one commit — squash, don't rebase.
+- Per-title markers (gitignored, never committed): `.to_be_translated` (needs a run of `translate_new_chapters.ts`), `.to_check_bad_character` (needs `all_branch/check_bad_characters.ts`).
+- `../novel-data` must be on `data`; `all_branch/squash.ts` refuses otherwise. The data branch is intentionally squashed into one commit — squash, don't rebase.
 
 ## Pipeline
 
@@ -76,13 +76,13 @@ Do not run `bun tools/runner.ts` as a smoke test — it makes paid AI calls and 
 - `<title>/.temp/` — pipeline state: `queue.txt`, `skip.txt`, `humanized.txt`, `novel_files.json` (cache; `init_queue.ts` refreshes with `force: true`), per-file intermediates, key sentinels.
 - `<appRoot>/.temp/` — agent IO (`INSTRUCTION.md`, `PROMPT.md`, `output.txt`) and the `opencode.json` instruction files. It does not exist until something writes to it.
 - Both are gitignored. Never use `.temp` for cross-step state — use the title markers.
-- `bun tools/clear_all_temp.ts [--dry-run]` deletes all of them.
+- `bun tools/all_branch/clear_temp.ts [--dry-run]` deletes all of them.
 
 ## Data and git
 
-- The pipeline stages (`git add`) but never commits. Review with `git -C ../novel-data diff --cached`; commit manually, or `bun tools/squash_data_branch.ts` (add `--committed-only` to refuse a dirty tree).
-- `bun tools/sanitize_all_branch.ts` sanitizes + finalizes every title and leaves changes staged and uncommitted.
-- `bun tools/update_branches.ts` pulls new chapters into each title and marks it `.to_be_translated`; `bun tools/translate_new_chapters.ts` runs the full pipeline for marked titles (Japanese titles get `merge_multiline_speech_jp.ts` first) and marks them `.to_check_bad_character` on success.
+- The pipeline stages (`git add`) but never commits. Review with `git -C ../novel-data diff --cached`; commit manually, or `bun tools/all_branch/squash.ts` (add `--committed-only` to refuse a dirty tree).
+- `bun tools/all_branch/sanitize.ts` sanitizes + finalizes every title and leaves changes staged and uncommitted.
+- `bun tools/all_branch/update_branches.ts` pulls new chapters into each title and marks it `.to_be_translated`; `bun tools/all_branch/translate_new_chapters.ts` runs the full pipeline for marked titles (Japanese titles get `merge_multiline_speech_jp.ts` first) and marks them `.to_check_bad_character` on success.
 - `finalize.ts` writes the dictionary directly to `novelConfig.dictionaryPath`, creating the file (and parent directories) if it does not exist. It no longer copies into a separate repo or force-pushes.
 
 ## Conventions
@@ -94,4 +94,4 @@ Do not run `bun tools/runner.ts` as a smoke test — it makes paid AI calls and 
 
 ## Subagents
 
-`.opencode/agents/` holds the dispatchable roles: `api-fallback-handler` (writes `.temp/output.txt` from `PROMPT.md`), `automation-translate`, `build-mode` (default), `bad-character-fixer`, `dictionary-validator`, `japanese-quote-fixer`, `leftover-translator`. `merge_multiline_speech_jp.ts`, `translate_leftover.ts`, and `fix_bad_characters.ts` dispatch to them by writing a task list to `<appRoot>/.temp/INSTRUCTION.md` with absolute file paths and then editing those files directly.
+`.opencode/agents/` holds the dispatchable roles: `api-fallback-handler` (writes `.temp/output.txt` from `PROMPT.md`), `automation-translate`, `build-mode` (default), `bad-character-fixer`, `dictionary-validator`, `japanese-quote-fixer`, `leftover-translator`. `merge_multiline_speech_jp.ts`, `translate_leftover.ts`, and `fix_bad_characters.ts` (under `tools/this_branch/`) dispatch to them by writing a task list to `<appRoot>/.temp/INSTRUCTION.md` with absolute file paths and then editing those files directly.

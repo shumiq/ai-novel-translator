@@ -1,3 +1,4 @@
+import { execSync } from "child_process";
 import { existsSync, readdirSync } from "fs";
 import { isAbsolute, join, relative, resolve } from "path";
 import {
@@ -44,7 +45,7 @@ export function useActiveTitle(): string {
   const id = getActiveTitleId();
   if (!id) {
     throw new Error(
-      "No active title. Set NOVEL_TITLE or run `bun tools/switch_title.ts`.",
+      "No active title. Set NOVEL_TITLE or run `bun tools/this_branch/switch_title.ts`.",
     );
   }
 

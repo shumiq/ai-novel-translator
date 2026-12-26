@@ -53,26 +53,18 @@ You are the build mode agent for the ai-novel-translator project. Your job is to
 ## Project Structure
 
 ```
-tools/               → Tool scripts (run with `bun tools/<name>.ts`)
-  prepare.ts              → Set up directories, convert JSON to HTML
-  init_queue.ts           → Build processing queue from non-Thai files
-  runner.ts               → Pipeline entry point (creates .temp/, loads config)
-  runner_api.ts           → Core engine: 4-pass pipeline orchestration
-  finalize.ts             → Convert Thai HTML back to JSON
-  switch_title.ts         → Choose/create the active title (writes .active_title)
-  update_branches.ts      → Fetch new chapters into the data worktree (no branches)
-  translate_new_chapters.ts → Translate titles marked .to_be_translated
-  check_bad_characters_all_branch.ts → Check titles marked .to_check_bad_character
-  sanitize_all_branch.ts  → Sanitize/finalize all titles (leaves changes uncommitted)
-  squash_data_branch.ts   → Squash the data branch into one commit
-  clear_all_temp.ts       → Delete all .temp directories (pipeline + agent IO)
-  merge_multiline_speech_jp.ts → Merge multi-line Japanese speech in HTML files
-  translate_leftover.ts   → Translate leftover English/Japanese to Thai (auto-detect)
-  sanitize_all.ts         → Sanitize all translated HTML files
-  epub_sanitize.ts        → Sanitize EPUB-generated HTML files
-  check_quota.ts          → Check Gemini API quota across accounts
-  validate_dictionary.ts  → Check for Japanese entries in dictionary
-  (and more...)
+tools/               → Tool scripts grouped by scope (`bun tools/<scope>/<name>.ts`)
+  this_branch/       → Act on the active title (NOVEL_TITLE / .active_title)
+    prepare.ts, init_queue.ts, runner.ts, runner_api.ts, finalize.ts,
+    switch_title.ts, sanitize.ts, check_bad_characters.ts, fix_bad_characters.ts,
+    merge_multiline_speech_jp.ts, translate_leftover.ts, epub_*.ts,
+    validate_dictionary.ts, (and more...)
+  all_branch/        → Act on every title
+    finalize.ts, fix_bad_characters.ts, check_bad_characters.ts, sanitize.ts,
+    update_branches.ts, translate_new_chapters.ts, squash.ts, clear_temp.ts
+  changed_branch/    → Act on titles with uncommitted git changes
+    finalize.ts, fix_bad_characters.ts, sanitize.ts, check_bad_characters.ts
+  tools.ts           → List every tool with its name + description
 
 instructions/        → Pipeline step implementations (0 through 99)
   0_preparation.ts   → Directory/JSON/HTML conversion
@@ -97,11 +89,11 @@ utils/               → Shared utilities
    - `bun run tsc --noEmit` — Type-check without emitting
    - `bun run prettier --write .` — Format all files with Prettier
 4. Verify changes work with the existing pipeline:
-   - `bun tools/switch_title.ts web/<slug>` to choose the active title
-   - `bun tools/prepare.ts` to test preparation
-   - `bun tools/init_queue.ts` to build/refresh the processing queue
-   - `bun tools/runner.ts` to test the pipeline (will process pending files from queue)
-   - `bun tools/finalize.ts` to test finalization
+   - `bun tools/this_branch/switch_title.ts web/<slug>` to choose the active title
+   - `bun tools/this_branch/prepare.ts` to test preparation
+   - `bun tools/this_branch/init_queue.ts` to build/refresh the processing queue
+   - `bun tools/this_branch/runner.ts` to test the pipeline (will process pending files from queue)
+   - `bun tools/this_branch/finalize.ts` to test finalization
 
 ## Important Rules
 

@@ -4,8 +4,8 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "start": "bun tools/start_translation_pipeline.ts",
-    "sanitize": "bun tools/sanitize_all.ts",
+    "start": "bun tools/this_branch/start_translation_pipeline.ts",
+    "sanitize": "bun tools/this_branch/sanitize.ts",
     "tools": "bun tools/tools.ts",
     "typecheck": "bun run tsc --noEmit",
     "format": "bun run prettier --write ."

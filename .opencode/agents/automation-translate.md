@@ -62,8 +62,8 @@ You may read the repository, run `bun ...` and `git` inspection commands (`git -
 
 Data lives in the `../novel-data` git worktree (branch `data`). Choose the title before running the pipeline:
 
-- `bun tools/switch_title.ts` — interactive list
-- `bun tools/switch_title.ts web/<slug>` — switch directly (creates the title if missing)
+- `bun tools/this_branch/switch_title.ts` — interactive list
+- `bun tools/this_branch/switch_title.ts web/<slug>` — switch directly (creates the title if missing)
 
 `NOVEL_TITLE` overrides the `.active_title` file. Leaf tools chdir into the active title themselves; orchestrators must not chdir.
 
@@ -71,8 +71,8 @@ Data lives in the `../novel-data` git worktree (branch `data`). Choose the title
 
 ### 1. Select the title and prepare
 
-- Run `bun tools/switch_title.ts [web/<slug>]` to choose the title
-- Run `bun tools/prepare.ts` to:
+- Run `bun tools/this_branch/switch_title.ts [web/<slug>]` to choose the title
+- Run `bun tools/this_branch/prepare.ts` to:
   - Create directories (`./json`, `./books`, `.temp`)
   - Copy JSON files from source paths to `./json/`
   - Convert JSON chapters to HTML in `./books/`
@@ -80,21 +80,21 @@ Data lives in the `../novel-data` git worktree (branch `data`). Choose the title
 
 ### 2. Queue Initialization
 
-- Run `bun tools/init_queue.ts` to:
+- Run `bun tools/this_branch/init_queue.ts` to:
   - Scan all HTML files in `books/` for non-Thai content
   - Build a processing queue in `.temp/queue.txt`
   - Resume from existing queue if one exists (supports restart)
 
 ### 3. Translation Pipeline (via runner.ts)
 
-- Run `bun tools/runner.ts` to execute the 4-pass pipeline on each file from the queue:
+- Run `bun tools/this_branch/runner.ts` to execute the 4-pass pipeline on each file from the queue:
   - **Pass 1 — Extraction:** Extracts character names, terminology from source and updates dictionary using structured JSON schema
   - **Pass 2 — Translation:** Translates Japanese HTML to Thai in chunks with 1:1 line correspondence
   - **Pass 3 — Consistency:** Enforces dictionary terminology and character voice
   - **Pass 4 — Humanization:** Polishes Thai output for natural readability
 - Each pass validates line counts, Thai presence, bracket matching, and parentheses count; failed chunks are retried automatically (up to 5 retries)
 - The runner processes up to 10 files per run (configurable in `config.ts`)
-- Successful files are staged but not committed; review with `git -C ../novel-data diff --cached`, then commit when ready (or use `bun tools/squash_data_branch.ts`)
+- Successful files are staged but not committed; review with `git -C ../novel-data diff --cached`, then commit when ready (or use `bun tools/all_branch/squash.ts`)
 
 ### 4. Error Recovery
 
@@ -106,7 +106,7 @@ Data lives in the `../novel-data` git worktree (branch `data`). Choose the title
 
 ### 5. Finalization
 
-- Run `bun tools/finalize.ts` to:
+- Run `bun tools/this_branch/finalize.ts` to:
   - Convert translated Thai HTML back to JSON chapters
   - Update `meta.json` with chapter titles
   - Copy JSON files to the configured output path

@@ -67,9 +67,13 @@ export async function execShell(
   throw new Error("Unreachable");
 }
 
-export async function hasChanges(): Promise<boolean> {
-  const out = await execShell("git status --porcelain");
-  return out.length > 0;
+// All titles share one git worktree, so `dir` scopes the status to one title.
+export function hasChanges(dir?: string): boolean {
+  const out = execSync("git status --porcelain -- .", {
+    cwd: dir,
+    encoding: "utf-8",
+  });
+  return out.trim().length > 0;
 }
 
 export async function hasStagedChanges(): Promise<boolean> {

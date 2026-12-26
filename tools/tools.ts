@@ -6,7 +6,12 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 
 const toolsDir = dirname(fileURLToPath(import.meta.url));
-const files = readdirSync(toolsDir)
+const files = readdirSync(toolsDir, { withFileTypes: true })
+  .flatMap((e) =>
+    e.isDirectory()
+      ? readdirSync(join(toolsDir, e.name)).map((f) => `${e.name}/${f}`)
+      : [e.name],
+  )
   .filter((f) => f.endsWith(".ts") && f !== "tools.ts")
   .sort();
 
@@ -39,4 +44,6 @@ for (const t of tools) {
   }
   console.log();
 }
-console.log(`  ${tools.length} tools total. Run with: bun tools/<name>.ts\n`);
+console.log(
+  `  ${tools.length} tools total. Run with: bun tools/<scope>/<name>.ts\n`,
+);
